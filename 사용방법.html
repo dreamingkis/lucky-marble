@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>행운의 구슬 · 사용 방법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+  :root{
+    --bg:#f5f7fc; --card:#ffffff; --ink:#141829; --sub:#55607a; --line:#e3e8f2;
+    --navy:#1e3a8a; --blue:#2563eb; --purple:#6d28d9; --gold:#f59e0b; --rose:#e11d48; --mint:#0d9488;
+    --soft:#f1f5fd;
+    --display:"Black Han Sans","Noto Sans KR",system-ui,sans-serif;
+    --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.68;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+
+  /* 상단 히어로 */
+  .hero{background:radial-gradient(65% 90% at 15% 0%,rgba(139,92,246,.42),transparent 65%),linear-gradient(125deg,#140c36 0%,#1f1454 52%,#0e224e 100%);color:#fff;padding:52px 20px 48px}
+  .hero-in{max-width:920px;margin:0 auto;display:grid;gap:18px}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .orbs{display:flex;gap:5px}
+  .orbs i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 14%,var(--c) 45%,color-mix(in srgb,var(--c) 65%,#000) 100%);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .badge{font-size:13px;font-weight:800;letter-spacing:.06em;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fde68a}
+  .hero h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,7vw,62px);line-height:1.08;
+    background:linear-gradient(180deg,#fff 0%,#ffe08a 75%,#f7bf2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{font-size:17px;color:#d6d0ee;max-width:60ch}
+  .hero-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .cta{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 24px;font-size:15.5px;font-weight:800;background:linear-gradient(180deg,#ffd45c,#f7bf2a);color:#141220;box-shadow:0 10px 24px -10px rgba(247,191,42,.65)}
+  .cta.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+  .cta:hover{filter:brightness(1.05)}
+
+  /* 목차 */
+  .toc{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .toc-in{max-width:920px;margin:0 auto;padding:12px 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .toc-in::-webkit-scrollbar{display:none}
+  .toc a{flex-shrink:0;font-size:13.5px;font-weight:700;color:var(--sub);padding:6px 13px;border-radius:999px;background:var(--bg);transition:background .15s,color .15s}
+  .toc a:hover{background:#e6edfb;color:var(--blue)}
+
+  /* 본문 */
+  main{max-width:920px;margin:0 auto;padding:34px 20px 80px;display:grid;gap:28px}
+  .sec{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;display:grid;gap:18px;box-shadow:0 8px 28px -20px rgba(15,23,42,.18);scroll-margin-top:68px}
+  .sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:16px;background:var(--navy);color:#fff;flex-shrink:0}
+  .sec h2{font-size:22px;font-weight:900;letter-spacing:-.02em}
+  .sec .lead{font-size:15px;color:var(--sub)}
+
+  /* 3단계 요약 */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:700px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--soft);border:1px solid #dbe5f8;border-radius:16px;padding:18px;display:grid;gap:6px}
+  .step small{font-size:12px;font-weight:900;color:var(--blue);letter-spacing:.04em}
+  .step b{font-size:17px;font-weight:800}
+  .step p{font-size:14px;color:var(--sub)}
+
+  /* 메뉴 카드 */
+  .items{display:grid;gap:14px}
+  .item{border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:8px;background:#fcfdff}
+  .item-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#e8effd;color:var(--navy)}
+  .pill.best{background:#fef3c7;color:#92400e}
+  .pill.new{background:#ede9fe;color:#5b21b6}
+  .item h3{font-size:17px;font-weight:800}
+  .item p{font-size:14.5px;color:var(--sub)}
+  .item ul{padding-left:18px;display:grid;gap:5px;font-size:14.5px;color:#334155}
+  .item li b{color:var(--ink)}
+
+  /* 코드 / 예시 박스 */
+  .ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:4px}
+  .ex{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.65;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+  .ex-cap{font-family:var(--body);font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:6px;display:block}
+
+  /* 팁 박스 */
+  .tip{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:14px 16px;font-size:14px;color:#78350f;display:flex;gap:10px;align-items:flex-start}
+  .tip b{color:#92400e}
+  .tip.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+  .tip.blue b{color:#1d4ed8}
+
+  /* 테마 스와치 카드 */
+  .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+  @media (max-width:720px){.themes{grid-template-columns:repeat(2,1fr)}}
+  .th{border-radius:14px;padding:14px;display:grid;gap:4px;border:1px solid rgba(0,0,0,.08)}
+  .th b{font-size:14.5px;font-weight:800}
+  .th span{font-size:12.5px;opacity:.88}
+  .th.purple{background:linear-gradient(135deg,#2a1266,#140c36);color:#fff}
+  .th.navy{background:linear-gradient(135deg,#10387c,#071a3d);color:#fff}
+  .th.party{background:linear-gradient(135deg,#881337,#450a18);color:#fff}
+  .th.light{background:linear-gradient(135deg,#ffffff,#e6eefb);color:#0f172a;border-color:#cbd5e1}
+
+  /* 표 */
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:13px;font-weight:800;color:var(--sub);background:#f8fafc}
+  kbd{display:inline-block;font-family:var(--body);font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:6px;border:1px solid #cbd5e1;border-bottom-width:2px;background:#fff;color:var(--ink)}
+  .btn-chip{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:#1e293b;color:#fff}
+
+  /* FAQ */
+  .faq{display:grid;gap:10px}
+  details{border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#fcfdff}
+  summary{font-size:15px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::after{content:"+";font-size:20px;font-weight:700;color:var(--blue)}
+  details[open] summary::after{content:"−"}
+  details p{margin-top:10px;font-size:14.5px;color:var(--sub)}
+
+  footer{text-align:center;font-size:13.5px;color:var(--sub);padding-top:10px}
+  @media print{
+    .toc,.hero-acts{display:none}
+    body{background:#fff}
+    .sec{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">
+      <div class="orbs" aria-hidden="true"><i style="--c:#ff5a76"></i><i style="--c:#f7bf2a"></i><i style="--c:#2dd4a7"></i><i style="--c:#3d8bff"></i><i style="--c:#a970ff"></i></div>
+      <span class="badge">사용 안내서</span>
+    </div>
+    <h1>행운의 구슬 사용 방법</h1>
+    <p>설치 없이 브라우저에서 바로 여는 추첨 게임이에요. 강의실 발표자 뽑기부터 송년회·모임 경품 추첨까지, 설정 메뉴를 하나씩 안내해 드려요.</p>
+    <div class="hero-acts">
+      <a class="cta" href="index.html">행운의 구슬 바로 열기 →</a>
+      <a class="cta ghost" href="#quick">3단계 빠른 시작</a>
+      <a class="cta ghost" href="#play">진행 · 중지 방법</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="toc-in">
+    <a href="#quick">빠른 시작</a>
+    <a href="#names">1. 참가자 명단</a>
+    <a href="#check">2. 확인 칸</a>
+    <a href="#opt">3. 게임 설정</a>
+    <a href="#sound">4. 소리 · 음악</a>
+    <a href="#play">5. 게임 진행 · 중지</a>
+    <a href="#faq">자주 묻는 질문</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- 빠른 시작 -->
+  <section class="sec" id="quick">
+    <div class="sec-head"><span class="num">★</span><h2>3단계로 바로 시작하기</h2></div>
+    <div class="steps">
+      <div class="step"><small>STEP 1</small><b>열기</b><p>전달받은 웹 링크를 열거나, <b>행운의구슬.html</b> 파일을 더블클릭해 크롬·엣지로 열어요.</p></div>
+      <div class="step"><small>STEP 2</small><b>명단 붙여 넣기</b><p>이름을 한 줄씩 적거나, 엑셀·카톡 명단을 그대로 복사해 붙여 넣어요.</p></div>
+      <div class="step"><small>STEP 3</small><b>시작 &amp; 전체 화면</b><p><b>행운의 구슬 시작</b>을 누르고, 왼쪽 아래 <b>전체 화면</b> 버튼으로 크게 띄워 진행해요.</p></div>
+    </div>
+  </section>
+
+  <!-- 1. 참가자 명단 -->
+  <section class="sec" id="names">
+    <div class="sec-head"><span class="num">1</span><h2>참가자 명단 메뉴</h2></div>
+    <p class="lead">세 가지 탭 중 편한 방법을 고르면 돼요. <b>소속 없이 이름만 넣어도 완벽하게 동작해요.</b></p>
+
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><span class="pill best">가장 쉬움 · 추천</span><h3>붙여 넣기 탭</h3></div>
+        <p>이름을 직접 적거나, 엑셀·구글 시트·카톡에서 복사해 붙여 넣는 방식이에요.</p>
+        <ul>
+          <li><b>이름만 넣기</b>: 한 줄에 한 명씩, 쉼표(<code>,</code>), 띄어쓰기 모두 알아서 나눠요. <code>1. 김민지</code>처럼 앞번호가 붙어 있어도 자동 정리돼요.</li>
+          <li><b>엑셀·구글 시트 복사</b>: 이름 열(또는 <code>이름 | 소속</code> 두 열)을 드래그해서 그대로 복사·붙여넣기 하면 끝이에요.</li>
+          <li><b>소속 넣기 (선택)</b>: 소속을 넣으면 소속마다 구슬 색이 통일되고 순위 옆에 소속 이름표가 붙어요.</li>
+          <li><b>예시 넣기 / 모두 지우기</b>: 처음 테스트해 볼 때 예시 명단을 넣거나 한 번에 비울 수 있어요.</li>
+        </ul>
+        <div class="ex-grid">
+          <div class="ex"><span class="ex-cap">① 이름만 주루룩 (소속 없음)</span>김민지
+이서준
+박하은
+최윤우</div>
+          <div class="ex"><span class="ex-cap">② 쉼표·띄어쓰기로 이어 쓰기</span>김민지, 이서준, 박하은
+최윤우 정다인 한지호</div>
+          <div class="ex"><span class="ex-cap">③ 소속(조·팀) 함께 쓰기</span>[1조]
+김민지, 이서준
+[2조]
+박하은 / 2조
+최윤우(2조)</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-top"><span class="pill">번호표 추첨용</span><h3>번호로 만들기 탭</h3></div>
+        <p>이름을 모를 때나 추첨권 번호로 뽑을 때 써요. 인원수(2~300명)를 적고 <b>번호 명단 만들기</b>를 누르면 <code>1번</code>, <code>2번</code> … 이 자동으로 만들어져요.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top"><span class="pill">파일로 준비했을 때</span><h3>파일 불러오기 탭</h3></div>
+        <p>메모장(<code>.txt</code>)이나 엑셀에서 저장한 <code>.csv</code> 파일을 고르면 붙여 넣기 칸으로 그대로 불러와요. 첫 줄에 <code>이름,소속</code> 제목이 있어도 자동으로 건너뛰어요.</p>
+        <div class="ex-grid">
+          <div class="ex"><span class="ex-cap">.txt 파일 예시</span>김민지
+이서준
+박하은</div>
+          <div class="ex"><span class="ex-cap">.csv 파일 예시 (엑셀 저장)</span>이름,소속
+김민지,1조
+이서준,2조</div>
+        </div>
+        <div class="tip"><span>💡</span><span>엑셀 파일이 있다면 굳이 CSV로 저장하지 말고, 엑셀에서 이름 칸만 드래그해서 <b>붙여 넣기 탭</b>에 붙여 넣는 게 한글 깨짐도 없고 훨씬 빨라요.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 확인 칸 -->
+  <section class="sec" id="check">
+    <div class="sec-head"><span class="num">2</span><h2>확인 칸 (오른쪽 미리보기)</h2></div>
+    <p class="lead">명단을 입력하는 즉시 제대로 들어갔는지 오른쪽 칸에서 바로 확인할 수 있어요.</p>
+    <div class="items">
+      <div class="item">
+        <ul>
+          <li><b>총 인원 &amp; 소속 현황</b>: 몇 명이 굴러가는지 큰 숫자로 보여 줘요. 소속이 없으면 <code>소속 없음</code>으로 표시되고 구슬마다 알록달록한 색이 자동 배정돼요.</li>
+          <li><b>동명이인 자동 구분</b>: 같은 이름이 2명 이상 있으면 뒤에 숫자(<code>김민지</code>, <code>김민지 2</code>)를 자동으로 붙여 안내해 줘요.</li>
+          <li><b>인원수 맞춤 구슬 크기</b>: 최대 300명까지 굴러가며, 15명 이하 소규모 모임일 때는 구슬과 이름 글씨가 자동으로 더 크게 보여요.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 게임 설정 -->
+  <section class="sec" id="opt">
+    <div class="sec-head"><span class="num">3</span><h2>게임 설정 메뉴 (하나씩 보기)</h2></div>
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><span class="pill">판 수</span><h3>몇 판 할까요?</h3></div>
+        <p><b>1판 · 2판 · 3판 · 5판</b> 빠른 버튼을 누르거나, 옆 숫자 칸에 <b>1~10판</b>까지 직접 입력해요. 정한 판이 모두 끝나도 마지막 화면에서 <b>남은 사람으로 한 판 더</b> 버튼으로 계속 이어서 할 수 있어요.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top"><span class="pill">추첨 방식</span><h3>판마다 누구를 뽑을까요?</h3></div>
+        <ul>
+          <li><b>1등과 꼴등</b>: 가장 먼저 도착한 1명 + 맨 마지막에 도착한 1명 (총 2명 추첨 · 모임/경품 추천)</li>
+          <li><b>1등만</b>: 가장 먼저 결승선을 통과한 1명만 뽑고 바로 종료 (수업 발표자·당번 뽑기 추천)</li>
+          <li><b>꼴등만</b>: 마지막까지 남은 1명이 당첨 (벌칙·커피 내기 추천)</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-top"><span class="pill">중복 방지</span><h3>한 번 뽑힌 사람은 다음 판에서 빼기</h3></div>
+        <p>체크해 두면 앞 판에서 뽑힌 사람은 다음 판 구슬에서 자동으로 빠져요. 중복 당첨을 허용하려면 체크를 풀면 돼요.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top"><span class="pill new">실시간 미리보기</span><h3>화면 분위기 (4종 테마)</h3></div>
+        <p>버튼을 누르면 설정 화면과 게임 화면 분위기가 즉시 바뀌어요. 장소에 맞춰 골라 보세요.</p>
+        <div class="themes">
+          <div class="th purple"><b>밤하늘 보라</b><span>행사장 · 범용 기본</span></div>
+          <div class="th navy"><b>클래식 네이비</b><span>세미나 · 학술 모임</span></div>
+          <div class="th party"><b>파티 레드</b><span>송년회 · 축제 · 회식</span></div>
+          <div class="th light"><b>밝은 강의실</b><span>낮 시간 빔프로젝터</span></div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-top"><span class="pill">상단 제목</span><h3>화면 위 작은 글씨 (행사·수업 이름)</h3></div>
+        <p>게임 화면 왼쪽 위와 결과 카드에 표시되는 제목이에요. 예: <code>2026 송년회</code>, <code>사회심리학 발표 추첨</code>. 비워 두면 기본 문구(<code>LUCKY DRAW</code>)가 나와요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 소리 -->
+  <section class="sec" id="sound">
+    <div class="sec-head"><span class="num">4</span><h2>소리 · 배경음악 메뉴</h2></div>
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><span class="pill">효과음</span><h3>출발·도착 효과음</h3></div>
+        <p>카운트다운(3·2·1), 1등·꼴등 팡파르, 막판 두근두근 드럼 소리를 켜거나 끌 수 있어요.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><span class="pill best">저작권 걱정 없음</span><h3>배경음악 (경주하는 동안만 재생)</h3></div>
+        <ul>
+          <li><b>행운의 구슬 테마 (기본)</b>: 코드로 직접 만든 8비트 곡이에요. 파일이 따로 필요 없고, 남은 구슬이 3개가 되거나 결승 앞 역전 구간에 닿으면 자동으로 빨라져요. <b>▶ 미리 듣기</b>로 먼저 들어볼 수 있어요.</li>
+          <li><b>내 음악 파일</b>: 내 컴퓨터에 있는 MP3·WAV 음악 파일을 골라 배경음악으로 틀 수 있어요.</li>
+          <li><b>없음</b>: 배경음악 없이 조용히 진행할 때 고르세요.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 게임 진행 및 중지 -->
+  <section class="sec" id="play">
+    <div class="sec-head"><span class="num">5</span><h2>게임 진행 · 중지 · 다시 시작</h2></div>
+    <p class="lead">단축키를 외우지 않아도 게임 화면 <b>왼쪽 아래 버튼</b>을 마우스로 눌러 모두 조작할 수 있어요.</p>
+
+    <table>
+      <thead>
+        <tr><th style="width:28%">화면 버튼</th><th style="width:28%">키보드 / 포인터</th><th>하는 일</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>화면 아무 곳 클릭</td><td><kbd>스페이스</kbd> <kbd>→</kbd> <kbd>Enter</kbd></td><td>출발 · 다음 판 준비 · 결과 보기</td></tr>
+        <tr><td><span class="btn-chip">전체 화면</span></td><td><kbd>F11</kbd></td><td>전체 화면 켜기 / 창 모드로 돌아가기</td></tr>
+        <tr><td><span class="btn-chip">일시정지</span></td><td><kbd>Esc</kbd></td><td>경주 멈춤 → 팝업에서 <b>이어서 굴리기 / 1판부터 다시 / 설정으로</b> 선택</td></tr>
+        <tr><td><span class="btn-chip">빠르게</span></td><td><kbd>F</kbd></td><td>2.5배 빠르게 / 보통 속도 전환</td></tr>
+        <tr><td><span class="btn-chip">음악 켬/끔</span></td><td><kbd>M</kbd></td><td>배경음악 즉시 끄기 / 켜기</td></tr>
+        <tr><td><span class="btn-chip">처음부터</span></td><td><kbd>R</kbd></td><td>현재 명단·설정 그대로 1판부터 다시 시작</td></tr>
+        <tr><td><span class="btn-chip">← 설정으로</span></td><td>—</td><td>경주를 멈추고 명단·설정 화면으로 돌아가기</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip blue">
+      <span>🎉</span>
+      <span><b>모든 판이 끝난 뒤에는?</b> 최종 수상자 화면에서 <b>[남은 N명으로 한 판 더]</b>로 즉흥 보너스 판을 굴리거나, <b>[결과 복사]</b> 버튼으로 당첨자 명단을 복사해 단톡방·출석부에 바로 붙여넣을 수 있어요.</span>
+    </div>
+  </section>
+
+  <!-- 6. FAQ -->
+  <section class="sec" id="faq">
+    <div class="sec-head"><span class="num">?</span><h2>자주 묻는 질문</h2></div>
+    <div class="faq">
+      <details open>
+        <summary>소속 없이 이름만 10명 주루룩 써도 되나요?</summary>
+        <p>네! 소속은 완전히 선택 사항이에요. 이름만 한 줄씩(또는 쉼표·띄어쓰기로) 넣으면 구슬마다 알록달록한 색이 자동으로 입혀지고, 이름만 깔끔하게 표시돼요.</p>
+      </details>
+      <details>
+        <summary>인터넷이 안 되는 강의실이나 행사장에서도 쓸 수 있나요?</summary>
+        <p>네, <b>행운의구슬.html</b> 파일 1개만 컴퓨터에 받아 두면 인터넷이 없어도 100% 돌아가요. (인터넷이 없을 때는 컴퓨터 기본 글꼴로만 보입니다.)</p>
+      </details>
+      <details>
+        <summary>입력한 학생·참가자 명단이 다른 사람에게 보이나요?</summary>
+        <p>아니요. 서버로 전혀 전송되지 않고 지금 사용 중인 내 컴퓨터 브라우저에만 임시 저장돼요. 다음에 같은 컴퓨터에서 열면 방금 넣은 명단이 그대로 남아 있어 편해요.</p>
+      </details>
+      <details>
+        <summary>발표용 무선 포인터(프리젠터)로도 진행할 수 있나요?</summary>
+        <p>네! 프리젠터의 다음 버튼(<code>PageDown</code> / <code>→</code>)으로 출발·다음 판을 넘기고, 이전 버튼(<code>PageUp</code> / <code>←</code>)으로 일시정지할 수 있어요.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>만든 곳: 비스타(Bestar) · 행운의 구슬 추첨 게임</footer>
+</main>
+
+</body>
+</html>
