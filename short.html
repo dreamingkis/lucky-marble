@@ -18,6 +18,10 @@
     --display:"Black Han Sans","Noto Sans KR",system-ui,sans-serif;
     --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   }
+  :root[data-theme="ky"]{
+    --night:#18071f; --deep:#2a0d4f; --panel:#261242; --line:rgba(255,255,255,.15);
+    --fg:#ffffff; --sub:#d5c6eb; --setup-glow:rgba(214,22,58,.45); --accent:#d0153a;
+  }
   :root[data-theme="navy"]{
     --night:#061329; --deep:#0c2347; --panel:#0f2b57; --line:rgba(147,197,253,.18);
     --fg:#f0f7ff; --sub:#9ec5f8; --setup-glow:rgba(37,99,235,.48); --accent:#2563eb;
@@ -95,6 +99,11 @@
       radial-gradient(75% 45% at 0% 0%,rgba(139,92,246,.5),transparent 65%),
       radial-gradient(75% 45% at 100% 100%,rgba(45,212,167,.28),transparent 65%),
       linear-gradient(160deg,#140c36 0%,#1f1150 50%,#0d1a3f 100%)}
+  #stage[data-theme="ky"]{
+    background:
+      radial-gradient(85% 48% at 0% 0%,rgba(214,22,58,.68),transparent 64%),
+      radial-gradient(85% 48% at 100% 100%,rgba(29,99,232,.68),transparent 64%),
+      linear-gradient(155deg,#4a0718 0%,#2a0d4f 50%,#0a2468 100%)}
   #stage[data-theme="navy"]{
     background:
       radial-gradient(75% 45% at 0% 0%,rgba(59,130,246,.65),transparent 65%),
@@ -132,6 +141,7 @@
   .rankbar i{font-style:normal;font-size:24px;font-weight:900;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.15);flex-shrink:0}
   .rankbar p:first-child i{background:var(--gold);color:var(--ink)}
   .rankbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rankbar .dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.45)}
   #stage[data-theme="light"] .rankbar p{background:rgba(15,23,42,.08);color:#0f172a}
   #stage[data-theme="light"] .rankbar p:first-child{background:#1d4ed8;color:#fff}
 
@@ -242,13 +252,14 @@
         </div></div>
       <div class="opt"><label>화면 분위기</label>
         <div class="seg js-theme" role="group">
-          <button type="button" data-theme="purple" aria-pressed="true"><i class="swatch" style="background:linear-gradient(135deg,#7c3aed,#1e1b4b)"></i>밤하늘 보라</button>
+          <button type="button" data-theme="ky" aria-pressed="true"><i class="swatch" style="background:linear-gradient(135deg,#d0153a,#1d63e8)"></i>고대×연대</button>
+          <button type="button" data-theme="purple" aria-pressed="false"><i class="swatch" style="background:linear-gradient(135deg,#7c3aed,#1e1b4b)"></i>밤하늘 보라</button>
           <button type="button" data-theme="navy" aria-pressed="false"><i class="swatch" style="background:linear-gradient(135deg,#2563eb,#071a3d)"></i>네이비</button>
           <button type="button" data-theme="party" aria-pressed="false"><i class="swatch" style="background:linear-gradient(135deg,#e11d48,#f59e0b)"></i>파티 레드</button>
           <button type="button" data-theme="light" aria-pressed="false"><i class="swatch" style="background:linear-gradient(135deg,#f8fafc,#93c5fd)"></i>밝은 강의실</button>
         </div></div>
       <div class="opt"><label for="event">화면 상단 제목</label>
-        <input id="event" class="text" type="text" maxlength="32" placeholder="예: 오늘의 커피 당첨자는?"></div>
+        <input id="event" class="text" type="text" maxlength="32" placeholder="예: 고려대 × 연세대 럭키드로우"></div>
       <label class="switch"><input id="clean" type="checkbox" checked> 깔끔 녹화 모드 (경주 중 하단 버튼 자동 숨김)</label>
     </section>
 
@@ -312,8 +323,13 @@
 
 <script>
 /* ═════════ 명단 읽기 ═════════ */
-const PALETTE = ['#ff5a76', '#3d8bff', '#2dd4a7', '#f7bf2a', '#a970ff', '#19c3d6', '#ff7a3d', '#e85bd1', '#8bd14a', '#6b7cff', '#ff9eb5', '#00b3a4'];
+const PALETTE = ['#e11d48', '#2563eb', '#2dd4a7', '#f7bf2a', '#a970ff', '#19c3d6', '#ff7a3d', '#e85bd1', '#8bd14a', '#6b7cff', '#ff9eb5', '#00b3a4'];
 const colorOf = i => i < PALETTE.length ? PALETTE[i] : `hsl(${(i * 47) % 360} 80% 62%)`;
+const groupColor = (g, list) => {
+  if (/고려|고대/.test(g)) return '#e11d48';
+  if (/연세|연대/.test(g)) return '#2563eb';
+  return colorOf(list.indexOf(g));
+};
 const shade = (hex, k) => {
   if (!hex.startsWith('#')) return hex;
   const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(c + k * 255)));
@@ -403,11 +419,11 @@ const chip = (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('marble-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v) { try { localStorage.setItem('marble-' + k, JSON.stringify(v)); } catch {} } };
-const SAMPLE = '김민지\n이서준\n박하은\n최윤우\n정다인\n한지호\n오세린\n윤도현\n장예린\n임채원\n서지안\n강하준';
+const SAMPLE = '[고려대]\n김민준, 이서윤, 박도현, 최지우, 정하은, 강시우, 조유진, 윤건우, 장서연, 임준서\n[연세대]\n한지민, 오태양, 서예린, 신현우, 권수빈, 황민서, 송재원, 안다은, 유승호, 홍채원';
 const text = $('.js-text');
-const cfg = Object.assign({ rounds: 1, mode: 'first', len: 'short', theme: 'purple', event: '', clean: true, sfx: true, music: 'chip' }, store.get('short-cfg', {}));
+const cfg = Object.assign({ rounds: 1, mode: 'both', len: 'short', theme: 'ky', event: '고려대 × 연세대', clean: true, sfx: true, music: 'chip' }, store.get('short-cfg-v2', {}));
 if (cfg.music === 'file') cfg.music = 'chip';
-text.value = store.get('names', SAMPLE);
+text.value = store.get('short-names', SAMPLE);
 $('#event').value = cfg.event; $('#clean').checked = cfg.clean; $('#sfx').checked = cfg.sfx;
 $$('.js-rquick button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.r) === cfg.rounds));
 $$('.js-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === cfg.mode));
@@ -434,19 +450,19 @@ let people = [], groups = [];
 const refresh = () => {
   const r = parse(text.value); people = r.people;
   groups = [...new Set(people.map(p => p[1]).filter(Boolean))];
-  const gc = g => colorOf(groups.indexOf(g));
-  $('.js-count-label').textContent = `${people.length}명`;
+  const gc = g => groupColor(g, groups);
+  $('.js-count-label').textContent = groups.length ? `${people.length}명 (${groups.map(g => `${g} ${people.filter(p => p[1] === g).length}`).join(' · ')})` : `${people.length}명`;
   $('.js-preview').innerHTML = people.slice(0, 150).map(([n, g]) => `<span style="--c:${g ? gc(g) : 'transparent'}">${esc(n)}</span>`).join('');
   const w = [];
   if (r.dup.length) w.push(`같은 이름이 있어 숫자를 붙였어요: ${r.dup.slice(0, 4).map(esc).join(', ')}`);
   if (people.length > 150) w.push('숏폼 화면은 150명까지 깔끔하게 굴러가요.');
   $('.js-warn').innerHTML = w.join('<br>');
   $('.js-go').disabled = people.length < 2;
-  store.set('names', text.value);
+  store.set('short-names', text.value);
 };
 text.addEventListener('input', refresh);
-['#event', '#clean', '#sfx'].forEach(s => $(s).addEventListener('input', () => store.set('short-cfg', readCfg())));
-const bindSeg = (sel, cb) => $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); store.set('short-cfg', readCfg()); cb && cb(b); });
+['#event', '#clean', '#sfx'].forEach(s => $(s).addEventListener('input', () => store.set('short-cfg-v2', readCfg())));
+const bindSeg = (sel, cb) => $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); store.set('short-cfg-v2', readCfg()); cb && cb(b); });
 bindSeg('.js-rquick'); bindSeg('.js-mode'); bindSeg('.js-len');
 bindSeg('.js-theme', b => applyTheme(b.dataset.theme));
 $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.js-tab').forEach(t => t.hidden = t.dataset.for !== b.dataset.tab); });
@@ -527,7 +543,7 @@ const hitSeg = (b, x1, y1, x2, y2, th, sp) => {
 };
 
 let balls = [], finished = [], t = 0, speed = 1, GROUPS = [];
-const ballColor = (g, i) => g ? shade(colorOf(GROUPS.indexOf(g)), [0, .08, -.08, .14][i % 4]) : colorOf(i % PALETTE.length);
+const ballColor = (g, i) => g ? shade(groupColor(g, GROUPS), [0, .06, -.06, .1][i % 4]) : colorOf(i % PALETTE.length);
 const setup = list => {
   const n = list.length;
   R = n <= 15 ? 26 : n <= 35 ? 22 : n <= 80 ? 18 : 15;
@@ -699,7 +715,7 @@ const hud = () => {
   $('.js-rpill').textContent = CFG.rounds > 1 ? `${round + 1} / ${CFG.rounds}판` : `${balls.length}명 추첨`;
   $('.js-prog').textContent = `도착 ${finished.length} / ${balls.length}`;
   const act = balls.filter(b => !b.done).sort((a, b) => b.y - a.y), order = finished.concat(act).slice(0, 3);
-  $('.js-rank').innerHTML = state === 'run' && order.length ? order.map((b, i) => `<p><i>${i + 1}</i><span>${esc(b.n)}</span></p>`).join('') : '';
+  $('.js-rank').innerHTML = state === 'run' && order.length ? order.map((b, i) => `<p><i>${i + 1}</i>${b.g ? `<em class="dot" style="--c:${groupColor(b.g, GROUPS)}"></em>` : ''}<span>${esc(b.n)}</span></p>`).join('') : '';
   syncBar();
 };
 
@@ -778,7 +794,7 @@ const next = () => {
 };
 
 const play = () => {
-  CFG = readCfg(); store.set('short-cfg', CFG);
+  CFG = readCfg(); store.set('short-cfg-v2', CFG);
   names = people.slice(0, 150); GROUPS = [...new Set(names.map(p => p[1]).filter(Boolean))];
   round = 0; results = []; speed = 1;
   applyTheme(CFG.theme);
