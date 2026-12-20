@@ -36,6 +36,7 @@
     --fg:#0f172a; --sub:#475569; --setup-glow:rgba(37,99,235,.16); --accent:#1d4ed8;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
   html,body{height:100%}
   body{background:var(--night);color:var(--fg);font-family:var(--body);word-break:keep-all;-webkit-font-smoothing:antialiased}
   body.playing{overflow:hidden;touch-action:manipulation;background:#000}
@@ -520,10 +521,11 @@ const buildPegs = () => {
   const f1 = Math.round(LEN * .33), spY = Math.round(LEN * .58), f2 = Math.round(LEN * .77);
   const zones = [[f1 - 80, f1 + 310], [spY - 220, spY + 240], [f2 - 80, f2 + 310], [END - 420, END]];
   let row = 0;
+  const edge = Math.max(104, Math.round(R * 3.8));
   for (let y = 520; y < END - 180; y += 165, row++) {
     if (zones.some(([a, b]) => y > a && y < b)) continue;
-    const gap = 148, off = row % 2 ? gap / 2 : 0, moving = row % 5 === 2;
-    for (let x = 68 + off; x < W - 50; x += gap) pegs.push({ x0: x, x, y, r: moving ? 21 : 17, amp: moving ? 44 : 0, ph: rnd() * 6.28, sp: 1 + rnd() * .5 });
+    const gap = 152, off = row % 2 ? gap / 2 : 0, moving = row % 5 === 2;
+    for (let x = edge + off; x < W - edge; x += gap) pegs.push({ x0: x, x, y, r: moving ? 20 : 16, amp: moving ? 40 : 0, ph: rnd() * 6.28, sp: 1 + rnd() * .5 });
   }
   const funnel = (y, gap, shift) => {
     walls.push({ x1: 14, y1: y, x2: W / 2 - gap / 2 + shift, y2: y + 220 });
