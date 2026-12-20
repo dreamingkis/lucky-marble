@@ -2,7 +2,8 @@
 
 명단을 넣으면 모두의 구슬이 한꺼번에 굴러 내려가고, 판마다 가장 먼저 도착한 **1등**과 맨 마지막 **꼴등**을 뽑는 추첨 게임이에요. 강의실이나 행사장 화면(빔·TV)에 크게 띄워 쓰도록 만들었어요.
 
-- **바로 실행하기**: https://dreamingkis.github.io/lucky-marble/
+- **바로 실행하기 (가로 16:9)**: https://dreamingkis.github.io/lucky-marble/
+- **숏폼 녹화용 (세로 9:16)**: https://dreamingkis.github.io/lucky-marble/short.html
 - **사용 방법 안내**: https://dreamingkis.github.io/lucky-marble/사용방법.html
 
 설치할 것은 없어요. 웹 링크로 바로 열거나 `index.html` 파일 하나만 내려받아 열어도 돼요.
