@@ -419,11 +419,11 @@ const chip = (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('marble-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v) { try { localStorage.setItem('marble-' + k, JSON.stringify(v)); } catch {} } };
-const SAMPLE = '[고려대]\n김민준, 이서윤, 박도현, 최지우, 정하은, 강시우, 조유진, 윤건우, 장서연, 임준서\n[연세대]\n한지민, 오태양, 서예린, 신현우, 권수빈, 황민서, 송재원, 안다은, 유승호, 홍채원';
+const SAMPLE = '[고려대]\n김민준, 이서윤, 박도현, 최지우, 정하은, 강시우, 조유진, 윤건우, 장서연, 임준서\n[연세대]\n김인숙, 오태양, 서예린, 신현우, 권수빈, 황민서, 송재원, 안다은, 유승호, 홍채원';
 const text = $('.js-text');
 const cfg = Object.assign({ rounds: 1, mode: 'both', len: 'short', theme: 'ky', event: '고려대 × 연세대', clean: true, sfx: true, music: 'chip' }, store.get('short-cfg-v2', {}));
 if (cfg.music === 'file') cfg.music = 'chip';
-text.value = store.get('short-names', SAMPLE);
+text.value = store.get('short-names-v2', SAMPLE);
 $('#event').value = cfg.event; $('#clean').checked = cfg.clean; $('#sfx').checked = cfg.sfx;
 $$('.js-rquick button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.r) === cfg.rounds));
 $$('.js-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === cfg.mode));
@@ -458,7 +458,7 @@ const refresh = () => {
   if (people.length > 150) w.push('숏폼 화면은 150명까지 깔끔하게 굴러가요.');
   $('.js-warn').innerHTML = w.join('<br>');
   $('.js-go').disabled = people.length < 2;
-  store.set('short-names', text.value);
+  store.set('short-names-v2', text.value);
 };
 text.addEventListener('input', refresh);
 ['#event', '#clean', '#sfx'].forEach(s => $(s).addEventListener('input', () => store.set('short-cfg-v2', readCfg())));
@@ -562,13 +562,27 @@ const setup = list => {
 const rivals = () => balls.filter(b => !b.done);
 
 const G = 1020, STEP = 1 / 240;
+const gateGaps = () => {
+  const amp = W / 2 - 14 - GATE_GAP / 2;
+  const c1 = W / 2 + amp * Math.sin((t - gateT0) * .62 + gatePh);
+  return [c1, W - c1];
+};
 const physics = dt => {
   t += dt;
   for (const p of pegs) p.x = p.x0 + p.amp * Math.sin(t * p.sp + p.ph);
   const act = balls.filter(b => !b.done);
+  const hero = !finished.length ? act.find(b => b.n === '김인숙') : null;
+  const leadY = act.length ? Math.max(...act.map(b => b.y)) : 0;
   for (const b of act) {
-    b.vy += G * dt; b.vx *= (1 - .25 * dt);
-    const v = Math.hypot(b.vx, b.vy); if (v > 850) { b.vx *= 850 / v; b.vy *= 850 / v; }
+    const isHero = b === hero;
+    b.vy += (G + (isHero ? (b.y < leadY - 20 ? 180 : 65) : 0)) * dt;
+    b.vx *= (1 - .25 * dt);
+    if (isHero && gateOpen() && b.y > GATE_Y - 220 && b.y < GATE_Y + 30) {
+      const [g1, g2] = gateGaps(), tgt = Math.abs(b.x - g1) < Math.abs(b.x - g2) ? g1 : g2;
+      b.vx += (tgt - b.x) * 4.5 * dt;
+    }
+    const maxV = isHero ? 920 : 850;
+    const v = Math.hypot(b.vx, b.vy); if (v > maxV) { b.vx *= maxV / v; b.vy *= maxV / v; }
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.x < R + 12) { b.x = R + 12; b.vx = Math.abs(b.vx) * .55; }
     if (b.x > W - R - 12) { b.x = W - R - 12; b.vx = -Math.abs(b.vx) * .55; }
@@ -587,6 +601,7 @@ const physics = dt => {
     if (Math.abs(b.y - GATE_Y) < R + 14) { if (gateT0 === null) gateT0 = t; for (const [a, c] of gateSegs()) hitSeg(b, a, GATE_Y, c, GATE_Y, 7);
       if (!gateOpen() && b.y < GATE_Y && rnd() < 4 * dt) { b.vx += (rnd() - .5) * 900; b.vy -= 220 + rnd() * 200; } }
     for (const sp of spins) if (Math.abs(b.y - sp.cy) < sp.len / 2 + R + 8) { const [a1, b1, a2, b2] = spinEnds(sp); hitSeg(b, a1, b1, a2, b2, 9, sp); }
+    if (hero && !isHero && b.y >= END - 26) { b.y = END - 28; b.vy = Math.min(b.vy, 90); hero.vy += 450 * dt; }
     if (b.y >= END) { b.done = true; b.ft = t; finished.push(b); onFinish(b); if (state !== 'run') return; }
   }
   for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) {
