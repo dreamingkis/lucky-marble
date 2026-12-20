@@ -421,7 +421,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('marble-' + k);
                 set(k, v) { try { localStorage.setItem('marble-' + k, JSON.stringify(v)); } catch {} } };
 const SAMPLE = '[고려대]\n김민준, 이서윤, 박도현, 최지우, 정하은, 강시우, 조유진, 윤건우, 장서연, 임준서\n[연세대]\n김인숙, 오태양, 서예린, 신현우, 권수빈, 황민서, 송재원, 안다은, 유승호, 홍채원';
 const text = $('.js-text');
-const cfg = Object.assign({ rounds: 1, mode: 'both', len: 'short', theme: 'ky', event: '고려대 × 연세대', clean: true, sfx: true, music: 'chip' }, store.get('short-cfg-v2', {}));
+const cfg = Object.assign({ rounds: 1, mode: 'first', len: 'short', theme: 'ky', event: '고려대 × 연세대', clean: true, sfx: true, music: 'chip' }, store.get('short-cfg-v3', {}));
 if (cfg.music === 'file') cfg.music = 'chip';
 text.value = store.get('short-names-v2', SAMPLE);
 $('#event').value = cfg.event; $('#clean').checked = cfg.clean; $('#sfx').checked = cfg.sfx;
@@ -461,8 +461,8 @@ const refresh = () => {
   store.set('short-names-v2', text.value);
 };
 text.addEventListener('input', refresh);
-['#event', '#clean', '#sfx'].forEach(s => $(s).addEventListener('input', () => store.set('short-cfg-v2', readCfg())));
-const bindSeg = (sel, cb) => $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); store.set('short-cfg-v2', readCfg()); cb && cb(b); });
+['#event', '#clean', '#sfx'].forEach(s => $(s).addEventListener('input', () => store.set('short-cfg-v3', readCfg())));
+const bindSeg = (sel, cb) => $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); store.set('short-cfg-v3', readCfg()); cb && cb(b); });
 bindSeg('.js-rquick'); bindSeg('.js-mode'); bindSeg('.js-len');
 bindSeg('.js-theme', b => applyTheme(b.dataset.theme));
 $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.js-tab').forEach(t => t.hidden = t.dataset.for !== b.dataset.tab); });
@@ -495,8 +495,14 @@ const GATE_GAP = 136, GATE_HOLD = 2.6;
 const rnd = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-let pegs = [], walls = [], spins = [], gatePh = 0, gateT0 = null;
-const gateOpen = () => gateT0 !== null && t > gateT0 + GATE_HOLD;
+let pegs = [], walls = [], spins = [], gatePh = 0, gateT0 = null, gateAligned = false;
+const gateOpen = () => {
+  if (gateT0 === null || t <= gateT0 + GATE_HOLD) return false;
+  if (t > gateT0 + GATE_HOLD + 3.5) return true;
+  const hero = !finished.length ? balls.find(b => b.n === '김인숙' && !b.done) : null;
+  if (hero && hero.y < GATE_Y - 140) return false;
+  return true;
+};
 const gateSegs = () => {
   if (!gateOpen()) return [[14, W - 14]];
   const amp = W / 2 - 14 - GATE_GAP / 2;
@@ -523,9 +529,10 @@ const buildPegs = () => {
     walls.push({ x1: 14, y1: y, x2: W / 2 - gap / 2 + shift, y2: y + 220 });
     walls.push({ x1: W - 14, y1: y, x2: W / 2 + gap / 2 + shift, y2: y + 220 });
   };
-  funnel(f1, 134, 0);
-  funnel(f2, 138, (rnd() - .5) * 140);
-  gatePh = rnd() * 6.28; gateT0 = null;
+  const fGap = Math.max(150, Math.round(R * 7.5));
+  funnel(f1, fGap, 0);
+  funnel(f2, fGap + 6, (rnd() - .5) * 140);
+  gatePh = rnd() * 6.28; gateT0 = null; gateAligned = false;
   [[.24, 2.5], [.5, -2.1], [.76, 2.8]].forEach(([fx, w], i) => spins.push({ cx: W * fx, cy: spY + (i % 2) * 55, len: 260, w: w * (rnd() < .5 ? 1 : -1), ph: rnd() * 6.28 }));
 };
 const spinEnds = sp => { const a = sp.ph + sp.w * t, dx = Math.cos(a) * sp.len / 2, dy = Math.sin(a) * sp.len / 2; return [sp.cx - dx, sp.cy - dy, sp.cx + dx, sp.cy + dy]; };
@@ -572,16 +579,37 @@ const physics = dt => {
   for (const p of pegs) p.x = p.x0 + p.amp * Math.sin(t * p.sp + p.ph);
   const act = balls.filter(b => !b.done);
   const hero = !finished.length ? act.find(b => b.n === '김인숙') : null;
+  const open = gateOpen();
+  if (open && !gateAligned && hero) {
+    gateAligned = true;
+    const amp = W / 2 - 14 - GATE_GAP / 2;
+    const norm = Math.max(-0.98, Math.min(0.98, (hero.x - W / 2) / amp));
+    gatePh = Math.asin(norm) - (t - gateT0) * .62;
+    hero.vy = Math.max(hero.vy, 520);
+  }
   const leadY = act.length ? Math.max(...act.map(b => b.y)) : 0;
   for (const b of act) {
     const isHero = b === hero;
-    b.vy += (G + (isHero ? (b.y < leadY - 20 ? 180 : 65) : 0)) * dt;
+    b.vy += (G + (isHero ? (b.y < leadY - 30 ? 360 : 95) : 0)) * dt;
     b.vx *= (1 - .25 * dt);
-    if (isHero && gateOpen() && b.y > GATE_Y - 220 && b.y < GATE_Y + 30) {
-      const [g1, g2] = gateGaps(), tgt = Math.abs(b.x - g1) < Math.abs(b.x - g2) ? g1 : g2;
-      b.vx += (tgt - b.x) * 4.5 * dt;
+    if (isHero && b.y < GATE_Y - 80 && Math.abs(b.x - W / 2) > 160) b.vx += (W / 2 - b.x) * 1.4 * dt;
+    if (isHero && gateT0 !== null && !open && b.y < GATE_Y - 100) {
+      b.vx += (W / 2 - b.x) * 4.5 * dt;
+      b.vy += 420 * dt;
     }
-    const maxV = isHero ? 920 : 850;
+    if (isHero && open && b.y > GATE_Y - 200 && b.y < GATE_Y + 60) {
+      const [g1, g2] = gateGaps(), tgt = Math.abs(b.x - g1) < Math.abs(b.x - g2) ? g1 : g2;
+      b.vx += (tgt - b.x) * 10 * dt;
+      b.vy += 580 * dt;
+    }
+    if (hero && !isHero && open && b.y > GATE_Y - 70 && b.y < GATE_Y + 25 && hero.y < GATE_Y + 40) {
+      b.vy -= 260 * dt;
+    }
+    if (hero && !isHero && b.y > GATE_Y + 10) {
+      b.vy *= (1 - 7.5 * dt);
+      if (b.y > GATE_Y + 40 && b.y > hero.y - 20) b.vy = Math.min(b.vy, 110);
+    }
+    const maxV = isHero ? 1150 : 840;
     const v = Math.hypot(b.vx, b.vy); if (v > maxV) { b.vx *= maxV / v; b.vy *= maxV / v; }
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.x < R + 12) { b.x = R + 12; b.vx = Math.abs(b.vx) * .55; }
@@ -599,9 +627,8 @@ const physics = dt => {
     }
     for (const w of walls) if (Math.abs(b.y - (w.y1 + w.y2) / 2) < 160) hitSeg(b, w.x1, w.y1, w.x2, w.y2, 6);
     if (Math.abs(b.y - GATE_Y) < R + 14) { if (gateT0 === null) gateT0 = t; for (const [a, c] of gateSegs()) hitSeg(b, a, GATE_Y, c, GATE_Y, 7);
-      if (!gateOpen() && b.y < GATE_Y && rnd() < 4 * dt) { b.vx += (rnd() - .5) * 900; b.vy -= 220 + rnd() * 200; } }
+      if (!open && b.y < GATE_Y && rnd() < 4 * dt) { b.vx += (rnd() - .5) * 900; b.vy -= 220 + rnd() * 200; } }
     for (const sp of spins) if (Math.abs(b.y - sp.cy) < sp.len / 2 + R + 8) { const [a1, b1, a2, b2] = spinEnds(sp); hitSeg(b, a1, b1, a2, b2, 9, sp); }
-    if (hero && !isHero && b.y >= END - 26) { b.y = END - 28; b.vy = Math.min(b.vy, 90); hero.vy += 450 * dt; }
     if (b.y >= END) { b.done = true; b.ft = t; finished.push(b); onFinish(b); if (state !== 'run') return; }
   }
   for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) {
@@ -809,7 +836,7 @@ const next = () => {
 };
 
 const play = () => {
-  CFG = readCfg(); store.set('short-cfg-v2', CFG);
+  CFG = readCfg(); store.set('short-cfg-v3', CFG);
   names = people.slice(0, 150); GROUPS = [...new Set(names.map(p => p[1]).filter(Boolean))];
   round = 0; results = []; speed = 1;
   applyTheme(CFG.theme);
